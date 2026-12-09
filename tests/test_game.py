@@ -67,3 +67,22 @@ def test_bet_ramps():
     assert [p.bet(tc) for tc in (-3, 0, 1, 2, 3, 4, 5, 9)] == [1, 1, 1, 2, 4, 6, 8, 8]
     old = Player("count", counts=True, max_units=8, units_per_tc=1)
     assert [old.bet(tc) for tc in (1, 2, 5, 9, 12)] == [1, 1, 4, 8, 8]
+
+
+def test_big_player_joins_at_entry_and_leaves_below_exit():
+    p = Player("big", counts=True, max_units=8, entry_tc=3, exit_tc=1)
+    t = rigged([], player=p)
+    t.shoe = ["10", "9", "8", "7"] * 4 + ["2"] * 300
+    for rc, expect_big in [(0, False), (25, True), (8, True), (0, False), (12, False)]:
+        t.rc = rc  # true count is about rc / 6 decks
+        t.play_round()
+        assert t.last_big is expect_big, (rc, t.tc())
+
+
+def test_spotter_bets_one_unit_and_never_insures():
+    p = Player("big", counts=True, max_units=8, entry_tc=5)
+    t = rigged(["10", "A", "9", "K"], player=p)
+    t.shoe = ["10", "A", "9", "K"] + ["2"] * 308  # full 6-deck length so the true count is realistic
+    t.rc = 18  # true count 3: below entry, so the spotter plays
+    net, bet = t.play_round()
+    assert (net, bet) == (-1, 1) and t.last_big is False

@@ -1,7 +1,7 @@
 # Does card counting actually work?
 
-A blackjack simulator that plays millions of rounds to measure what Hi-Lo card counting is really worth:
-the edge, the swings, and the bankroll you'd need. Standard library Python only.
+A blackjack simulator that plays millions of rounds to measure what Hi-Lo card counting is really worth,
+alone and as a team: the edge, the swings, and the bankroll you'd need. Standard library Python only.
 
 ## Results
 
@@ -36,6 +36,34 @@ Full numbers: [results/results.csv](results/results.csv).
 5. **A timid bet ramp wastes the edge.** The ramp in the first version of this code (one unit per true
    count point) reached its maximum only at a true count of 9 and earned a quarter as much.
 
+## Team play: only bet big when the count is high
+
+A spotter plays the seat at 1 unit with basic strategy and keeps the count. When the true count reaches
+the entry level, the big player joins and bets with the count (1–8 units), then leaves when the true count
+falls below +1. 16 million rounds per row; hourly figures are per table watched, at 80 rounds an hour.
+
+| Big player joins at | Share of rounds played | Big player's edge | Big player, units per table-hour | Spotter, units per table-hour | Bankroll for 5% ruin |
+|---|---|---|---|---|---|
+| **+2** | 18% | +2.12% (+1.95 to +2.29) | **+1.10** | −0.54 | 481 units |
+| +3 | 12% | +2.09% (+1.91 to +2.28) | +0.90 | −0.49 | 552 units |
+| +4 | 7% | +2.32% (+2.13 to +2.52) | +0.75 | −0.44 | 568 units |
+| +5 | 4% | +2.90% (+2.62 to +3.19) | +0.62 | −0.42 | 511 units |
+| +3, betting 4–12 units | 12% | +2.27% (+2.05 to +2.49) | +1.74 | −0.50 | 865 units |
+
+Full numbers: [results/team.csv](results/team.csv).
+
+- **The big player's edge jumps from 0.45% to about 2–3%,** because they never sit through the low counts.
+- **Waiting for higher counts raises the edge but earns less,** because those shoes are rare. Joining at +2
+  earns the most per table, and at a sixth of the solo counter's risk of going broke per unit.
+- **On one table, the team earns about the same as one counter.** The spotter's losses (−0.54) take
+  back most of the gain (+1.10), because the spotter is playing the same bad hands the solo counter would.
+- **The real gains come from scale.** Spotters bet the table minimum while the big player's unit can be
+  much bigger, and one big player can cover about five tables at +2. For example, with $10 spotter bets,
+  a $50 big-player unit and four tables: about **$200 an hour for the team**, or $40 each for five people,
+  with a bankroll of about **$24,000**.
+- Not modelled: time spent walking between tables, tables that don't allow joining mid-shoe, how
+  quickly casinos notice a player who only appears with big bets, and splitting money fairly.
+
 ## Checking the simulator
 
 - Basic strategy with these rules came out at −0.44%, and −0.38% with late surrender. Commonly published
@@ -55,7 +83,8 @@ Full numbers: [results/results.csv](results/results.csv).
 
 ```bash
 python3 run.py --quick          # small run, about a minute
-python3 run.py                  # full run (16 million rounds per row; about 9 minutes on 8 cores)
+python3 run.py                  # full run (16 million rounds per row; about 13 minutes on 8 cores)
+python3 run.py --team           # only the team-play rows (about 4 minutes)
 python3 -m pytest               # tests (needs pytest)
 python3 practice.py count       # practise keeping the count
 python3 practice.py play        # practise basic strategy

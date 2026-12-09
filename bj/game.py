@@ -33,6 +33,10 @@ class Player:
     counts: bool = False   # use count-based plays and insurance
     max_units: int = 1     # 1 means a flat bet
     units_per_tc: int = 2  # bet ramp: 1 unit up to true count 1, then this many units per point, capped
+    # Team "big player": joins a shoe when the true count reaches entry_tc and leaves when it falls
+    # below exit_tc. Other rounds are played by a spotter at 1 unit with basic strategy.
+    entry_tc: int | None = None
+    exit_tc: int = 1
 
     def bet(self, tc: int) -> int:
         return max(1, min(self.max_units, self.units_per_tc * (tc - 1)))
@@ -50,6 +54,7 @@ class Table:
         self.rng.shuffle(self.shoe)
         self.pos = 0
         self.rc = 0
+        self.big_in = False
 
     def draw(self, seen: bool = True) -> str:
         card = self.shoe[self.pos]
@@ -63,7 +68,7 @@ class Table:
         return math.floor(self.rc / remaining)
 
     def decide(self, cards, up, can_double, can_split, can_surrender) -> str:
-        if self.player.counts:
+        if self.counting:
             a = with_deviations(cards, up, self.tc(), can_double, can_split, can_surrender)
         else:
             a = basic_strategy(cards, up, can_double, can_split, can_surrender)
@@ -74,7 +79,18 @@ class Table:
         if self.pos >= self.cut:
             self.shuffle()
         r, p = self.rules, self.player
-        bet = p.bet(self.tc())
+        tc = self.tc()
+        if p.entry_tc is None:
+            big = True
+        else:
+            if not self.big_in and tc >= p.entry_tc:
+                self.big_in = True
+            elif self.big_in and tc < p.exit_tc:
+                self.big_in = False
+            big = self.big_in
+        self.last_big = big  # who played this round: the player (or big player) or the spotter
+        self.counting = p.counts and big
+        bet = p.bet(tc) if big else 1
 
         first = self.draw()
         up = self.draw()
@@ -82,7 +98,7 @@ class Table:
         hole = self.draw(seen=False)
         net = 0.0
 
-        insurance = bet / 2 if up == "A" and p.counts and take_insurance(self.tc()) else 0.0
+        insurance = bet / 2 if up == "A" and self.counting and take_insurance(self.tc()) else 0.0
         dealer_bj = VALUE[up] + VALUE[hole] == 21
         player_bj = VALUE[first] + VALUE[second] == 21
 
@@ -154,31 +170,43 @@ class Table:
         return net, bet
 
 
+def _stats() -> dict:
+    return {"rounds": 0, "net": 0.0, "net_sq": 0.0, "wagered": 0.0}
+
+
 def simulate(rules: Rules, player: Player, rounds: int, seed: int) -> dict:
-    """Totals for one batch. Combine batches with combine()."""
+    """Totals for one batch: "big" is the player (or big player), "spot" the spotter.
+    Combine batches with combine()."""
     t = Table(rules, player, seed)
-    total = total_sq = wagered = 0.0
+    out = {"rounds": rounds, "big": _stats(), "spot": _stats()}
     for _ in range(rounds):
         net, bet = t.play_round()
-        total += net
-        total_sq += net * net
-        wagered += bet
-    return {"rounds": rounds, "net": total, "net_sq": total_sq, "wagered": wagered}
+        s = out["big" if t.last_big else "spot"]
+        s["rounds"] += 1
+        s["net"] += net
+        s["net_sq"] += net * net
+        s["wagered"] += bet
+    return out
 
 
-def combine(batches: list[dict]) -> dict:
-    """Mean and spread per round, edge, and a 95% range for the edge from batch-to-batch variation."""
-    n = sum(b["rounds"] for b in batches)
-    net = sum(b["net"] for b in batches)
-    wagered = sum(b["wagered"] for b in batches)
+def combine(batches: list[dict], role: str = "big") -> dict:
+    """Stats for one role across batches: per round played, share of all rounds, edge with a 95% range."""
+    total_rounds = sum(b["rounds"] for b in batches)
+    parts = [b[role] for b in batches if b[role]["rounds"]]
+    n = sum(b["rounds"] for b in parts)
+    if n == 0:
+        return {"rounds": 0, "share": 0.0}
+    net = sum(b["net"] for b in parts)
+    wagered = sum(b["wagered"] for b in parts)
     mean = net / n
-    var = sum(b["net_sq"] for b in batches) / n - mean ** 2
-    edges = [b["net"] / b["wagered"] for b in batches]
+    var = sum(b["net_sq"] for b in parts) / n - mean ** 2
+    edges = [b["net"] / b["wagered"] for b in parts]
     k = len(edges)
     if k > 1:
         m = sum(edges) / k
         se = math.sqrt(sum((e - m) ** 2 for e in edges) / (k - 1) / k)
     else:
         se = float("nan")
-    return {"rounds": n, "mean": mean, "sd": math.sqrt(var), "avg_bet": wagered / n,
+    return {"rounds": n, "share": n / total_rounds, "mean": mean, "sd": math.sqrt(var),
+            "avg_bet": wagered / n, "per_100_all": 100 * net / total_rounds,
             "edge": net / wagered, "edge_lo": net / wagered - 1.96 * se, "edge_hi": net / wagered + 1.96 * se}
