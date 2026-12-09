@@ -54,7 +54,7 @@ Full numbers: [results/team.csv](results/team.csv).
 
 - **The big player's edge jumps from 0.45% to about 2–3%,** because they never sit through the low counts.
 - **Waiting for higher counts raises the edge but earns less,** because those shoes are rare. Joining at +2
-  earns the most per table, and at a sixth of the solo counter's risk of going broke per unit.
+  earns the most per table, and needs less than half the solo counter's bankroll (481 units against 1,260).
 - **On one table, the team earns about the same as one counter.** The spotter's losses (−0.54) take
   back most of the gain (+1.10), because the spotter is playing the same bad hands the solo counter would.
 - **The real gains come from scale.** Spotters bet the table minimum while the big player's unit can be
