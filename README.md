@@ -8,18 +8,21 @@ alone and as a team: the edge, the swings, and the bankroll you'd need. Standard
 16 million rounds per row, 6 decks, dealer stands on soft 17, double after split, 3:2 blackjack,
 75% of the shoe dealt, one player heads-up. Edge is profit as a share of money bet. Ranges are 95%.
 
+Every counting row plays basic strategy and keeps the count at the same time: it raises the bet when the
+count is high, and changes a move only where the count calls for it.
+
 | Strategy | Edge | Units per 100 rounds | Bankroll for a 5% chance of going broke |
 |---|---|---|---|
 | Basic strategy, flat bet | −0.44% (−0.51 to −0.37) | −0.44 | – |
 | Basic strategy, late surrender | −0.38% (−0.43 to −0.32) | −0.38 | – |
-| Counting plays, flat bet | −0.34% (−0.39 to −0.29) | −0.34 | – |
-| Count, bet 1–4 units | +0.12% (+0.06 to +0.18) | +0.15 | 3,159 units |
-| Count, bet 1–8 units, one unit per true count | +0.13% (+0.05 to +0.21) | +0.16 | 2,483 units |
-| **Count, bet 1–8 units** | **+0.45% (+0.36 to +0.54)** | **+0.65** | **1,260 units** |
-| Count, bet 1–12 units | +0.52% (+0.46 to +0.59) | +0.79 | 1,262 units |
-| Count, bet 1–8 units, late surrender | +0.61% (+0.54 to +0.67) | +0.88 | 892 units |
-| Count, bet 1–8 units, only 50% of the shoe dealt | −0.09% (−0.14 to −0.03) | −0.10 | – |
-| Count, bet 1–8 units, 6:5 blackjack | −1.01% (−1.07 to −0.94) | −1.47 | – |
+| Basic strategy + count-based plays, flat bet | −0.34% (−0.39 to −0.29) | −0.34 | – |
+| Basic strategy + count, bet 1–4 units | +0.12% (+0.06 to +0.18) | +0.15 | 3,159 units |
+| Basic strategy + count, bet 1–8 units, one unit per true count | +0.13% (+0.05 to +0.21) | +0.16 | 2,483 units |
+| **Basic strategy + count, bet 1–8 units** | **+0.45% (+0.36 to +0.54)** | **+0.65** | **1,260 units** |
+| Basic strategy + count, bet 1–12 units | +0.52% (+0.46 to +0.59) | +0.79 | 1,262 units |
+| Basic strategy + count, bet 1–8 units, late surrender | +0.61% (+0.54 to +0.67) | +0.88 | 892 units |
+| Basic strategy + count, bet 1–8 units, only 50% of the shoe dealt | −0.09% (−0.14 to −0.03) | −0.10 | – |
+| Basic strategy + count, bet 1–8 units, 6:5 blackjack | −1.01% (−1.07 to −0.94) | −1.47 | – |
 
 Full numbers: [results/results.csv](results/results.csv).
 

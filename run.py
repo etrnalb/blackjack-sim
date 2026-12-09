@@ -16,14 +16,14 @@ HANDS_PER_HOUR = 80  # assumption for the hourly figures
 CONFIGS = [
     ("Basic strategy, flat bet", Rules(), Player("basic")),
     ("Basic strategy, flat bet, late surrender", Rules(surrender=True), Player("basic")),
-    ("Counting plays, flat bet", Rules(), Player("count", counts=True)),
-    ("Count, original ramp (1 unit per true count), 1-8", Rules(), Player("count", counts=True, max_units=8, units_per_tc=1)),
-    ("Count, bet 1-4 units", Rules(), Player("count", counts=True, max_units=4)),
-    ("Count, bet 1-8 units", Rules(), Player("count", counts=True, max_units=8)),
-    ("Count, bet 1-12 units", Rules(), Player("count", counts=True, max_units=12)),
-    ("Count, bet 1-8 units, late surrender", Rules(surrender=True), Player("count", counts=True, max_units=8)),
-    ("Count, bet 1-8 units, 6:5 blackjack", Rules(blackjack_pays=1.2), Player("count", counts=True, max_units=8)),
-    ("Count, bet 1-8 units, 50% penetration", Rules(penetration=0.5), Player("count", counts=True, max_units=8)),
+    ("Basic strategy + count-based plays, flat bet", Rules(), Player("count", counts=True)),
+    ("Basic strategy + count, original ramp (1 unit per true count), 1-8", Rules(), Player("count", counts=True, max_units=8, units_per_tc=1)),
+    ("Basic strategy + count, bet 1-4 units", Rules(), Player("count", counts=True, max_units=4)),
+    ("Basic strategy + count, bet 1-8 units", Rules(), Player("count", counts=True, max_units=8)),
+    ("Basic strategy + count, bet 1-12 units", Rules(), Player("count", counts=True, max_units=12)),
+    ("Basic strategy + count, bet 1-8 units, late surrender", Rules(surrender=True), Player("count", counts=True, max_units=8)),
+    ("Basic strategy + count, bet 1-8 units, 6:5 blackjack", Rules(blackjack_pays=1.2), Player("count", counts=True, max_units=8)),
+    ("Basic strategy + count, bet 1-8 units, 50% penetration", Rules(penetration=0.5), Player("count", counts=True, max_units=8)),
 ]
 
 

@@ -1,11 +1,11 @@
 strategy,rounds,edge_pct,edge_lo_pct,edge_hi_pct,avg_bet,units_per_100,sd_per_round,units_per_hour,sd_per_hour,bankroll_5pct_ruin
 "Basic strategy, flat bet",16000000,-0.437,-0.508,-0.365,1.0,-0.44,1.154,-0.35,10.3,
 "Basic strategy, flat bet, late surrender",16000000,-0.376,-0.432,-0.321,1.0,-0.38,1.141,-0.3,10.2,
-"Counting plays, flat bet",16000000,-0.339,-0.393,-0.285,1.0,-0.34,1.157,-0.27,10.3,
-"Count, original ramp (1 unit per true count), 1-8",16000000,0.133,0.054,0.211,1.182,0.16,1.613,0.13,14.4,2483
-"Count, bet 1-4 units",16000000,0.117,0.059,0.175,1.314,0.15,1.8,0.12,16.1,3159
-"Count, bet 1-8 units",16000000,0.446,0.356,0.536,1.46,0.65,2.34,0.52,20.9,1260
-"Count, bet 1-12 units",16000000,0.522,0.46,0.585,1.504,0.79,2.572,0.63,23.0,1262
-"Count, bet 1-8 units, late surrender",16000000,0.605,0.54,0.67,1.462,0.88,2.296,0.71,20.5,892
-"Count, bet 1-8 units, 6:5 blackjack",16000000,-1.007,-1.071,-0.944,1.459,-1.47,2.301,-1.18,20.6,
-"Count, bet 1-8 units, 50% penetration",16000000,-0.087,-0.144,-0.029,1.189,-0.1,1.644,-0.08,14.7,
+"Basic strategy + count-based plays, flat bet",16000000,-0.339,-0.393,-0.285,1.0,-0.34,1.157,-0.27,10.3,
+"Basic strategy + count, original ramp (1 unit per true count), 1-8",16000000,0.133,0.054,0.211,1.182,0.16,1.613,0.13,14.4,2483
+"Basic strategy + count, bet 1-4 units",16000000,0.117,0.059,0.175,1.314,0.15,1.8,0.12,16.1,3159
+"Basic strategy + count, bet 1-8 units",16000000,0.446,0.356,0.536,1.46,0.65,2.34,0.52,20.9,1260
+"Basic strategy + count, bet 1-12 units",16000000,0.522,0.46,0.585,1.504,0.79,2.572,0.63,23.0,1262
+"Basic strategy + count, bet 1-8 units, late surrender",16000000,0.605,0.54,0.67,1.462,0.88,2.296,0.71,20.5,892
+"Basic strategy + count, bet 1-8 units, 6:5 blackjack",16000000,-1.007,-1.071,-0.944,1.459,-1.47,2.301,-1.18,20.6,
+"Basic strategy + count, bet 1-8 units, 50% penetration",16000000,-0.087,-0.144,-0.029,1.189,-0.1,1.644,-0.08,14.7,
