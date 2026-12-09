@@ -89,6 +89,15 @@ At a $25 unit, 300 teams per layout, 1,000 hours each. Full numbers: [results/te
 Team income grows with every table watched, but pay per person levels off at $11–13 an hour from three
 people on. About one big player per two to four spotters works best; more big players just sit idle.
 
+Bigger bets for the best layout (6 people: 2 big players, 4 spotters), same $30,000:
+
+| Big player unit | Per person per hour | Finished ahead | Went broke |
+|---|---|---|---|
+| $25 | $12.61 | 99.7% | 0.3% |
+| $50 | $27.73 | 96.7% | 3.3% |
+| $75 | $41.05 | 91.3% | 8.7% |
+| $100 | $52.51 | 85.7% | 14.3% |
+
 ## Checking the simulator
 
 - Basic strategy with these rules came out at −0.44%, and −0.38% with late surrender. Commonly published

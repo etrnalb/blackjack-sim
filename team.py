@@ -8,9 +8,11 @@ below +1 (or the shoe is shuffled). The whole team shares one $30,000 bankroll.
 
     python3 team.py            # 300 teams per layout, about 35 minutes on 8 cores
     python3 team.py --quick    # 25 teams per layout
+    python3 team.py --cached   # reuse the hands saved in .cache/ (e.g. after changing UNITS)
 """
 import csv
 import json
+import pickle
 import sys
 from array import array
 from concurrent.futures import ProcessPoolExecutor
@@ -83,11 +85,17 @@ def main():
     with ProcessPoolExecutor() as pool:
         for k, (people, bigs) in enumerate(LAYOUTS):
             jobs = [(people, bigs, 1_000_000 * (k + 1) + i, block) for i in range(0, teams, block)]
-            paths, st = [], {"rounds": 0, "big_rounds": 0, "hot_rounds": 0, "hot_missed": 0}
-            for part, s in pool.map(play, jobs):
-                paths += part
-                for key in st:
-                    st[key] += s[key]
+            cache = root / ".cache" / f"team-{people}-{bigs}-{teams}.pkl"
+            if "--cached" in sys.argv and cache.exists():
+                paths, st = pickle.loads(cache.read_bytes())
+            else:
+                paths, st = [], {"rounds": 0, "big_rounds": 0, "hot_rounds": 0, "hot_missed": 0}
+                for part, s in pool.map(play, jobs):
+                    paths += part
+                    for key in st:
+                        st[key] += s[key]
+                cache.parent.mkdir(exist_ok=True)
+                cache.write_bytes(pickle.dumps((paths, st)))
             busy = 100 * st["big_rounds"] / (st["rounds"] * bigs)
             missed = 100 * st["hot_missed"] / max(1, st["hot_rounds"])
             lay = {"people": people, "bigs": bigs, "tables": people - bigs,

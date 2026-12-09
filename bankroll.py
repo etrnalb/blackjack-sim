@@ -7,9 +7,11 @@ always bets the $10 table minimum.
 
     python3 bankroll.py            # 1,000 players per strategy, about 4 minutes on 8 cores
     python3 bankroll.py --quick    # 100 players per strategy
+    python3 bankroll.py --cached   # reuse the hands saved in .cache/ (e.g. after changing UNITS)
 """
 import csv
 import json
+import pickle
 import sys
 from array import array
 from concurrent.futures import ProcessPoolExecutor
@@ -21,7 +23,7 @@ START = 30_000
 HOURS = 1_000
 ROUNDS_PER_HOUR = 80
 SPOTTER_BET = 10
-UNITS = [10, 25, 50, 100]
+UNITS = [10, 25, 50, 75, 100]
 STEP = 10  # hours between saved chart points
 SAMPLES = 12
 STRATEGIES = {
@@ -109,7 +111,13 @@ def main():
     with ProcessPoolExecutor() as pool:
         for k, (key, (label, _)) in enumerate(STRATEGIES.items()):
             jobs = [(key, 100_000 * (k + 1) + i, block) for i in range(0, players, block)]
-            paths = [p for part in pool.map(play, jobs) for p in part]
+            cache = root / ".cache" / f"bankroll-{key}-{players}.pkl"
+            if "--cached" in sys.argv and cache.exists():
+                paths = pickle.loads(cache.read_bytes())
+            else:
+                paths = [p for part in pool.map(play, jobs) for p in part]
+                cache.parent.mkdir(exist_ok=True)
+                cache.write_bytes(pickle.dumps(paths))
             data["strategies"][key] = {"label": label, "byUnit": {}}
             for unit in UNITS:
                 s = summarise(bankrolls(paths, unit))
