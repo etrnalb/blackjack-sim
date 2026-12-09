@@ -48,6 +48,7 @@ class Table:
         self.rng = random.Random(seed)
         self.shoe = ONE_DECK * rules.decks
         self.cut = int(len(self.shoe) * rules.penetration)
+        self.seat: bool | None = None  # set by a multi-table team: True = big player seated, False = spotter
         self.shuffle()
 
     def shuffle(self) -> None:
@@ -55,6 +56,11 @@ class Table:
         self.pos = 0
         self.rc = 0
         self.big_in = False
+
+    def ready(self) -> None:
+        """Reshuffle now if the cut card has come out, so the count is current before seating decisions."""
+        if self.pos >= self.cut:
+            self.shuffle()
 
     def draw(self, seen: bool = True) -> str:
         card = self.shoe[self.pos]
@@ -80,7 +86,9 @@ class Table:
             self.shuffle()
         r, p = self.rules, self.player
         tc = self.tc()
-        if p.entry_tc is None:
+        if self.seat is not None:
+            big = self.seat
+        elif p.entry_tc is None:
             big = True
         else:
             if not self.big_in and tc >= p.entry_tc:

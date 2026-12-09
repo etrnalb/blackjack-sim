@@ -69,6 +69,26 @@ Full numbers: [results/team.csv](results/team.csv).
 - Not modelled: time spent walking between tables, tables that don't allow joining mid-shoe, how
   quickly casinos notice a player who only appears with big bets, and splitting money fairly.
 
+### Bigger teams sharing $30,000
+
+Spotters each watch their own table and big players move to the hottest one (2 hands to walk over).
+At a $25 unit, 300 teams per layout, 1,000 hours each. Full numbers: [results/teams.csv](results/teams.csv).
+
+| Team | Big player seated | Hot hands missed | Team per hour | Per person per hour | Broke |
+|---|---|---|---|---|---|
+| 2 people: 1 big, 1 spotter | 15% | 19% | $18 | $9.20 | 0% |
+| 3 people: 1 big, 2 spotters | 27% | 26% | $36 | $11.84 | 0.3% |
+| 4 people: 1 big, 3 spotters | 37% | 33% | $48 | $12.10 | 0% |
+| 4 people: 2 big, 2 spotters | 15% | 19% | $37 | $9.27 | 0.7% |
+| 5 people: 1 big, 4 spotters | 45% | 38% | $59 | $11.83 | 0.7% |
+| 5 people: 2 big, 3 spotters | 22% | 20% | $56 | $11.10 | 1.3% |
+| 6 people: 1 big, 5 spotters | 52% | 43% | $70 | $11.70 | 0% |
+| **6 people: 2 big, 4 spotters** | 29% | 22% | **$76** | **$12.61** | 0.3% |
+| 6 people: 3 big, 3 spotters | 15% | 19% | $57 | $9.47 | 0% |
+
+Team income grows with every table watched, but pay per person levels off at $11–13 an hour from three
+people on. About one big player per two to four spotters works best; more big players just sit idle.
+
 ## Checking the simulator
 
 - Basic strategy with these rules came out at −0.44%, and −0.38% with late surrender. Commonly published
@@ -91,6 +111,7 @@ python3 run.py --quick          # small run, about a minute
 python3 run.py                  # full run (16 million rounds per row; about 13 minutes on 8 cores)
 python3 run.py --team           # only the team-play rows (about 4 minutes)
 python3 bankroll.py             # the $30,000 bankroll page data (about 12 minutes)
+python3 team.py                 # bigger-team layouts for the page (about 35 minutes)
 python3 -m pytest               # tests (needs pytest)
 python3 practice.py count       # practise keeping the count
 python3 practice.py play        # practise basic strategy
@@ -102,6 +123,7 @@ python3 practice.py play        # practise basic strategy
 | `bj/game.py` | The table: shoe, dealing, rules, payouts |
 | `run.py` | Runs every strategy in parallel and writes the results |
 | `bankroll.py` | Plays $30,000 bankrolls for 1,000 hours and writes `site/data.js` |
+| `team.py` | Multi-table teams: spotters per table, big players moving between them |
 | `site/` | The results page |
 | `practice.py` | Count and strategy drills for practice at home |
 

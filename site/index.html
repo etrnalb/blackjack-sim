@@ -38,6 +38,14 @@ svg text{fill:var(--muted);font-size:11px}
 table{border-collapse:collapse;width:100%;font-size:.9rem}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:4px 0 8px;max-width:100%}
+.floor{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 6px}
+.tbl{flex:1 1 110px;max-width:160px;border:1px solid #1f4d36;border-radius:70px 70px 14px 14px;background:#0d2419;padding:16px 8px 10px;text-align:center;font-size:.85rem}
+.chip{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.8rem;margin:6px 4px 0;border:1px solid var(--line);background:var(--bg);white-space:nowrap}
+.chip.bp{border-color:var(--s3);color:var(--ink)}
+.bps{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:.85rem;color:var(--muted);margin-bottom:8px}
+#team-table{min-width:760px}
+#team-table td:first-child{white-space:nowrap}
 summary{cursor:pointer;color:var(--muted);font-size:.9rem;margin:8px 0}
 </style>
 </head>
@@ -65,6 +73,25 @@ summary{cursor:pointer;color:var(--muted);font-size:.9rem;margin:8px 0}
 <div class="scroll"><table id="final"></table></div>
 <details><summary>Show every bet size</summary><div class="scroll"><table id="all"></table></div></details>
 
+<h2>Bigger teams</h2>
+<p>Each spotter sits at their own table, betting the $10 minimum and keeping the count. When a table's true count reaches +2, a free big player is signalled to the hottest table. Walking over takes 2 hands. The big player takes the seat, bets with the count, and leaves when it drops below +1. Each team shares one $30,000 bankroll and splits the money equally. Bet unit is set at the top of the page.</p>
+<label class="muted" for="layout">Team layout</label><br>
+<select id="layout"></select>
+<div class="floor" id="floor"></div>
+<div class="bps" id="bps"></div>
+<p class="muted" id="floor-note"></p>
+<div class="card panel"><h3 id="fan-title"></h3><div class="plot" id="team-fan"></div></div>
+<h3 style="margin-top:28px">Money per person per hour</h3>
+<p class="muted">Team winnings per hour, split equally. The selected layout is highlighted.</p>
+<div class="card panel"><div id="team-bars"></div></div>
+<div class="scroll" style="margin-top:12px"><table id="team-table"></table></div>
+<ul style="margin-top:16px">
+<li><b>More people means more money for the team, not for each person.</b> At a $25 unit, the team makes $18 an hour with 2 people and $70–76 with 6. Split equally, though, every layout from 3 to 6 people pays $11–13 per person.</li>
+<li><b>One big player gets stretched.</b> With 5 tables, the big player is seated about half the time and misses 43% of hot hands. A second big player (2 big, 4 spotters) cuts the misses to 22% and is the best layout tested: $12.61 per person per hour at $25, or $27.73 at $50 with a 3% chance of going broke.</li>
+<li><b>Too many big players wastes people.</b> Three big players and three spotters earn $9.47 each, less than a three-person team with one big player ($11.84). The limit is how many tables are being watched, not how many people can bet big.</li>
+<li><b>The $30,000 risk barely changes with team size.</b> At $50 units every layout goes broke 3–5% of the time, because extra tables add winnings as fast as they add swings.</li>
+</ul>
+
 <h2>What it shows</h2>
 <ul id="findings">
 <li><b>Basic strategy loses slowly, and that's all it can do.</b> At $25 a hand, the median player ends about $9,000 down, and only 15% are ahead after 1,000 hours.</li>
@@ -78,12 +105,14 @@ summary{cursor:pointer;color:var(--muted);font-size:.9rem;margin:8px 0}
 <li>Six decks, dealer stands on soft 17, double after split, 3:2 blackjack, 75% of the shoe dealt, 80 hands an hour, one player at the table.</li>
 <li>Counters play basic strategy and keep the Hi-Lo count at the same time: they bet 1 unit at a true count of +1 or less, then 2 more units per point, up to 8, and change a move only where the count says to.</li>
 <li>The team is one big player and one spotter at one table. The spotter bets the $10 minimum with basic strategy and signals the big player in at a true count of +2. Their combined money is shown; it would be split between two people.</li>
+<li>In the bigger-teams section, walking to a table takes 2 hands, so its 2-person team earns a little less than the one above, which joins instantly. It uses 300 teams per layout instead of 1,000.</li>
 <li>A player who loses everything stops. Bankrolls are checked at the end of each hour.</li>
 <li>The simulated counter never makes a mistake. Casinos can limit bets, shuffle early or ban counters; none of that is modelled.</li>
 </ul>
 <p><a href="https://github.com/etrnalb/blackjack-sim">View code ↗</a></p>
 </main>
 <script src="data.js"></script>
+<script src="teams.js"></script>
 <script>
 const KEYS = ["basic", "solo", "team"];
 const NAME = {basic: "Basic strategy", solo: "Basic strategy + counting", team: "Counting team (2 people)"};
@@ -138,27 +167,68 @@ function hover(plot, W, x, render) {
   svg.addEventListener("pointerleave", leave);
 }
 
+function fan(plot, s, c, top, label) {
+  const W = Math.max(240, plot.clientWidth), Hpx = 220;
+  const {m, x, y, g} = frame(W, Hpx, top, short);
+  let svg = `<svg viewBox="0 0 ${W} ${Hpx}" role="img" aria-label="${esc(label)}: bankroll over 1,000 hours">${g}`;
+  svg += `<path d="${band(s.p5, s.p95, x, y)}" fill="${c}" fill-opacity=".14"/>`;
+  svg += `<path d="${band(s.p25, s.p75, x, y)}" fill="${c}" fill-opacity=".28"/>`;
+  for (const p of s.samples || []) svg += `<path d="${line(p, x, y)}" fill="none" stroke="${c}" stroke-opacity=".35" stroke-width="1"/>`;
+  svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(DATA.start)}" y2="${y(DATA.start)}" stroke="var(--ink)" stroke-opacity=".6" stroke-dasharray="4 4"/>`;
+  svg += `<path d="${line(s.p50, x, y)}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  svg += `<line class="cross" y1="${m.t}" y2="${Hpx - m.b}" stroke="var(--muted)" style="display:none"/>`;
+  svg += `<circle class="hdot" r="4.5" fill="${c}" stroke="var(--card)" stroke-width="2" style="display:none" data-ys="${s.p50.map(v => y(v).toFixed(1))}"/>`;
+  plot.innerHTML = svg + `</svg><div class="tip"></div>`;
+  hover(plot, W, x, i => `<b>Hour ${(i * STEP).toLocaleString("en-US")}</b><br>Median ${money(s.p50[i])}<br>Middle half ${money(s.p25[i])} to ${money(s.p75[i])}<br>Broke ${pct(s.broke[i])}`);
+}
+const topFor = vals => { const v = Math.max(...vals); return Math.ceil(v / niceStep(v)) * niceStep(v); };
+
 function drawPanels() {
   const box = document.getElementById("panels");
   box.innerHTML = keys().map(k => `<div class="card panel"><h3><i class="dot" style="background:${COL[k]}"></i>${NAME[k]}</h3><div class="plot" id="p-${k}"></div></div>`).join("");
-  const ymax = Math.max(...keys().map(k => Math.max(d(k).p95.at(-1), ...d(k).p95, ...d(k).samples.flat())));
-  const top = Math.ceil(ymax / niceStep(ymax)) * niceStep(ymax);
-  for (const k of keys()) {
-    const plot = document.getElementById("p-" + k), W = Math.max(240, plot.clientWidth), Hpx = 220, s = d(k);
-    const {m, x, y, g} = frame(W, Hpx, top, short);
-    const c = COL[k];
-    let svg = `<svg viewBox="0 0 ${W} ${Hpx}" role="img" aria-label="${esc(NAME[k])}: bankroll over 1,000 hours">${g}`;
-    svg += `<path d="${band(s.p5, s.p95, x, y)}" fill="${c}" fill-opacity=".14"/>`;
-    svg += `<path d="${band(s.p25, s.p75, x, y)}" fill="${c}" fill-opacity=".28"/>`;
-    for (const p of s.samples) svg += `<path d="${line(p, x, y)}" fill="none" stroke="${c}" stroke-opacity=".35" stroke-width="1"/>`;
-    svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(DATA.start)}" y2="${y(DATA.start)}" stroke="var(--ink)" stroke-opacity=".6" stroke-dasharray="4 4"/>`;
-    svg += `<path d="${line(s.p50, x, y)}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round"/>`;
-    svg += `<line class="cross" y1="${m.t}" y2="${Hpx - m.b}" stroke="var(--muted)" style="display:none"/>`;
-    svg += `<circle class="hdot" r="4.5" fill="${c}" stroke="var(--card)" stroke-width="2" style="display:none" data-ys="${s.p50.map(v => y(v).toFixed(1))}"/>`;
-    plot.innerHTML = svg + `</svg><div class="tip"></div>`;
-    hover(plot, W, x, i => `<b>Hour ${(i * STEP).toLocaleString("en-US")}</b><br>Median ${money(s.p50[i])}<br>Middle half ${money(s.p25[i])} to ${money(s.p75[i])}<br>Broke ${pct(s.broke[i])}`);
-  }
+  const top = topFor(keys().flatMap(k => [...d(k).p95, ...d(k).samples.flat()]));
+  for (const k of keys()) fan(document.getElementById("p-" + k), d(k), COL[k], top, NAME[k]);
 }
+
+const L = TEAMS.layouts;
+let li = L.findIndex(l => l.people === 4 && l.bigs === 1);
+const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+const layName = l => `${l.people} people: ${plural(l.bigs, "big player")}, ${plural(l.tables, "spotter")}`;
+function drawTeams() {
+  const l = L[li], s = l.byUnit[unit], f = s.final;
+  document.getElementById("floor").innerHTML = Array.from({length: l.tables}, (_, i) =>
+    `<div class="tbl">Table ${i + 1}<br><span class="chip">Spotter</span></div>`).join("");
+  document.getElementById("bps").innerHTML = Array.from({length: l.bigs}, (_, i) =>
+    `<span class="chip bp"><i class="dot" style="background:var(--s3)"></i>Big player${l.bigs > 1 ? " " + (i + 1) : ""}</span>`).join("") + `<span>moves to whichever table is hot</span>`;
+  document.getElementById("floor-note").textContent =
+    `${l.bigs === 1 ? "The big player is" : "Each big player is"} at a table ${pct(l.busy_pct)} of the time. ${pct(l.missed_pct)} of hot hands are missed because every big player is busy or still walking over.`;
+  document.getElementById("fan-title").innerHTML = `<i class="dot" style="background:var(--s3)"></i>${esc(layName(l))}, $${unit} unit · median ${money(f.median)} after 1,000 hours, ${pct(f.broke_pct)} broke`;
+  fan(document.getElementById("team-fan"), s, "var(--s3)", topFor(s.p95), layName(l));
+
+  // bars: per person per hour
+  const box = document.getElementById("team-bars"), W = Math.max(280, box.clientWidth), narrow = W < 520, row = narrow ? 46 : 30, lw = narrow ? 0 : 210, pad = 60;
+  const vals = L.map(x => x.byUnit[unit].final.per_hour / x.people);
+  const lo = Math.min(0, ...vals), hi = Math.max(...vals, 1);
+  const bx = v => lw + (v - lo) / (hi - lo) * (W - lw - pad);
+  let svg = `<svg viewBox="0 0 ${W} ${row * L.length + 4}" role="img" aria-label="Money per person per hour by team layout">`;
+  L.forEach((x, i) => {
+    const v = vals[i], yy = i * row + 4, sel = i === li, x0 = bx(Math.min(0, v)), x1 = bx(Math.max(0, v));
+    svg += `<g style="cursor:pointer" data-i="${i}"><title>${esc(layName(x))}: ${money(v)} per person per hour</title>`;
+    svg += `<rect x="0" y="${yy - 2}" width="${W}" height="${row}" fill="transparent"/>`;
+    const by = narrow ? yy + 19 : yy + 3;
+    svg += `<text x="${narrow ? 0 : lw - 8}" y="${yy + 13}" text-anchor="${narrow ? "start" : "end"}" style="fill:${sel ? "var(--ink)" : "var(--muted)"};font-size:12px">${x.people} people · ${x.bigs} big, ${x.tables} ${x.tables === 1 ? "table" : "tables"}</text>`;
+    svg += `<rect x="${x0}" y="${by}" width="${Math.max(1, x1 - x0)}" height="16" rx="4" fill="var(--s3)" fill-opacity="${sel ? 1 : .45}"/>`;
+    svg += `<text x="${x1 + 6}" y="${by + 12}" style="fill:var(--ink);font-size:12px">${v < 0 ? "−" : ""}$${Math.abs(v).toFixed(2)}</text></g>`;
+  });
+  box.innerHTML = svg + "</svg>";
+  box.querySelectorAll("g[data-i]").forEach(g => g.addEventListener("click", () => { li = +g.dataset.i; document.getElementById("layout").value = li; drawTeams(); }));
+
+  document.getElementById("team-table").innerHTML = `<tr><th>Team, $${unit} unit</th><th class="n">Big players busy</th><th class="n">Hot hands missed</th><th class="n">Median after 1,000 h</th><th class="n">Team per hour</th><th class="n">Per person per hour</th><th class="n">Ahead</th><th class="n">Broke</th></tr>` +
+    L.map((x, i) => { const g = x.byUnit[unit].final; return `<tr${i === li ? ' style="background:#ffffff0a"' : ""}><td>${esc(layName(x))}</td><td class="n">${pct(x.busy_pct)}</td><td class="n">${pct(x.missed_pct)}</td><td class="n">${money(g.median)}</td><td class="n">${g.per_hour >= 0 ? "+" : ""}${money(g.per_hour)}</td><td class="n">${vals[i] >= 0 ? "+" : "−"}$${Math.abs(vals[i]).toFixed(2)}</td><td class="n">${pct(g.ahead_pct)}</td><td class="n">${pct(g.broke_pct)}</td></tr>`; }).join("");
+}
+const sel = document.getElementById("layout");
+sel.innerHTML = L.map((l, i) => `<option value="${i}"${i === li ? " selected" : ""}>${esc(layName(l))}</option>`).join("");
+sel.addEventListener("change", () => { li = +sel.value; drawTeams(); });
 
 function drawBroke() {
   document.getElementById("legend").innerHTML = keys().map(k => `<span><i class="dot" style="background:${COL[k]}"></i>${NAME[k]}</span>`).join("");
@@ -187,7 +257,7 @@ function drawTables() {
   document.getElementById("all").innerHTML = `<tr><th>Strategy</th><th class="n">Unit</th>${HEAD}</tr>` + keys().flatMap(k => DATA.units.map(u => `<tr><td>${NAME[k]}</td><td class="n">$${u}</td>${cells(S[k].byUnit[u].final)}</tr>`)).join("");
 }
 
-function draw() { drawTiles(); drawPanels(); drawBroke(); drawTables(); }
+function draw() { drawTiles(); drawPanels(); drawBroke(); drawTables(); drawTeams(); }
 document.getElementById("units").innerHTML = DATA.units.map(u => `<button type="button" data-u="${u}" aria-pressed="${String(u) === unit}">$${u}</button>`).join("");
 document.getElementById("units").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
