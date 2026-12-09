@@ -26,6 +26,8 @@ count is high, and changes a move only where the count calls for it.
 
 Full numbers: [results/results.csv](results/results.csv).
 
+**[See what happens to a $30,000 bankroll →](https://etrnalb.github.io/blackjack-sim/)** 1,000 simulated players per strategy, each playing 1,000 hours. Numbers in [results/bankroll.csv](results/bankroll.csv).
+
 ## What it shows
 
 1. **Counting works, barely.** A 1–8 bet spread turns a 0.44% house edge into a 0.45% player edge.
@@ -88,6 +90,7 @@ Full numbers: [results/team.csv](results/team.csv).
 python3 run.py --quick          # small run, about a minute
 python3 run.py                  # full run (16 million rounds per row; about 13 minutes on 8 cores)
 python3 run.py --team           # only the team-play rows (about 4 minutes)
+python3 bankroll.py             # the $30,000 bankroll page data (about 12 minutes)
 python3 -m pytest               # tests (needs pytest)
 python3 practice.py count       # practise keeping the count
 python3 practice.py play        # practise basic strategy
@@ -98,6 +101,8 @@ python3 practice.py play        # practise basic strategy
 | `bj/brain.py` | Hi-Lo count, basic strategy and count-based plays |
 | `bj/game.py` | The table: shoe, dealing, rules, payouts |
 | `run.py` | Runs every strategy in parallel and writes the results |
+| `bankroll.py` | Plays $30,000 bankrolls for 1,000 hours and writes `site/data.js` |
+| `site/` | The results page |
 | `practice.py` | Count and strategy drills for practice at home |
 
 Counting cards in your head is legal, though casinos can refuse to let you play. Using a device to count

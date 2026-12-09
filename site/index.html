@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="What happens to a $30,000 bankroll at the blackjack table, with basic strategy, card counting, and a counting team?">
+<title>What happens to $30,000 at the blackjack table?</title>
+<style>
+:root{--bg:#09090b;--card:#121215;--ink:#fafafa;--muted:#a1a1aa;--line:#26262c;--accent:#a3e635;--s1:#3987e5;--s2:#d95926;--s3:#00a888}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(60rem 30rem at 50% -8rem,#a3e63518,transparent 70%) no-repeat,var(--bg);color:var(--ink);font:1rem/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:920px;margin:0 auto;padding:40px 20px 80px}
+a{color:var(--accent);font-weight:600;text-decoration:none}
+h1{font-size:clamp(2rem,6vw,3rem);line-height:1.1;letter-spacing:-.04em;margin:0 0 16px;text-wrap:balance}
+h2{font-size:1.5rem;letter-spacing:-.025em;margin:48px 0 8px}
+h3{font-size:1rem;margin:0 0 4px}
+p{margin:0 0 12px}
+ul{padding-left:20px}
+li{margin-bottom:8px}
+.muted{color:var(--muted);font-size:.9rem}
+.card{background:linear-gradient(#ffffff08,transparent),var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 22px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:16px 0}
+.tiles b{display:block;font-size:2rem;line-height:1.2;margin-top:6px}
+.tiles .name{font-size:.9rem;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:18px;font-size:.9rem;margin:8px 0}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px;background:var(--card);margin:4px 0 8px}
+.seg button{font:inherit;font-size:.9rem;color:var(--muted);background:none;border:0;border-radius:999px;padding:6px 14px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);font-weight:600}
+.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:12px 0}
+.panel{padding:14px 12px 8px}
+.plot{position:relative}
+.tip{position:absolute;pointer-events:none;background:#000d;border:1px solid var(--line);border-radius:10px;padding:6px 9px;font-size:.8rem;line-height:1.4;white-space:nowrap;display:none;z-index:2}
+.scroll{overflow-x:auto}
+svg{width:100%;height:auto;display:block;touch-action:pan-y}
+svg text{fill:var(--muted);font-size:11px}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+summary{cursor:pointer;color:var(--muted);font-size:.9rem;margin:8px 0}
+</style>
+</head>
+<body>
+<main>
+<p><a href="../">← Brandon Guevara Mayorga</a></p>
+<h1>What happens to $30,000 at the blackjack table?</h1>
+<p>I gave 1,000 simulated players $30,000 each for every strategy and had them play 1,000 hours of blackjack, about six months full time. Every hand was dealt from a shuffled six-deck shoe, so the swings are the ones a real player would see.</p>
+
+<p class="muted" style="margin:20px 0 0">Bet unit (the smallest bet; counters bet up to 8 units)</p>
+<div class="seg" id="units" role="group" aria-label="Bet unit"></div>
+<div class="tiles" id="tiles"></div>
+<p class="muted">Median: half the players finished above this, half below.</p>
+
+<h2>1,000 players each</h2>
+<p>The thin lines are 12 individual players. The shaded bands hold the middle half and the middle 90% of players, and the solid line is the median. The dashed line is where they started.</p>
+<div class="panels" id="panels"></div>
+
+<h2>Chance of going broke</h2>
+<p>Share of players who had lost the whole $30,000 by each hour.</p>
+<div class="legend" id="legend"></div>
+<div class="card panel"><div class="plot" id="broke"></div></div>
+
+<h2>After 1,000 hours</h2>
+<div class="scroll"><table id="final"></table></div>
+<details><summary>Show every bet size</summary><div class="scroll"><table id="all"></table></div></details>
+
+<h2>What it shows</h2>
+<ul id="findings">
+<li><b>Basic strategy loses slowly, and that's all it can do.</b> At $25 a hand, the median player ends about $9,000 down, and only 15% are ahead after 1,000 hours.</li>
+<li><b>Counting wins, but $30,000 only supports about a $25 unit.</b> At $25, 78% finish ahead and about 1% go broke, for roughly $13 an hour.</li>
+<li><b>Betting bigger earns more but risks the whole bankroll.</b> At $100 units, the counter's average result is higher, but 40% of players go broke.</li>
+<li><b>A team stretches the same $30,000 furthest.</b> The spotter only ever risks $10 bets, so the big player's unit can be larger. With a $50 unit, 93% of teams finish ahead and 3% go broke, earning about $45 an hour between two people, or about $22 each.</li>
+</ul>
+
+<h2>Rules and limits</h2>
+<ul class="muted">
+<li>Six decks, dealer stands on soft 17, double after split, 3:2 blackjack, 75% of the shoe dealt, 80 hands an hour, one player at the table.</li>
+<li>Counters play basic strategy and keep the Hi-Lo count at the same time: they bet 1 unit at a true count of +1 or less, then 2 more units per point, up to 8, and change a move only where the count says to.</li>
+<li>The team is one big player and one spotter at one table. The spotter bets the $10 minimum with basic strategy and signals the big player in at a true count of +2. Their combined money is shown; it would be split between two people.</li>
+<li>A player who loses everything stops. Bankrolls are checked at the end of each hour.</li>
+<li>The simulated counter never makes a mistake. Casinos can limit bets, shuffle early or ban counters; none of that is modelled.</li>
+</ul>
+<p><a href="https://github.com/etrnalb/blackjack-sim">View code ↗</a></p>
+</main>
+<script src="data.js"></script>
+<script>
+const KEYS = ["basic", "solo", "team"];
+const NAME = {basic: "Basic strategy", solo: "Basic strategy + counting", team: "Counting team (2 people)"};
+const COL = {basic: "var(--s1)", solo: "var(--s2)", team: "var(--s3)"};
+const S = DATA.strategies, STEP = DATA.step, H = DATA.hours;
+let unit = "25";
+
+const money = v => (v < 0 ? "−" : "") + "$" + Math.abs(Math.round(v)).toLocaleString("en-US");
+const short = v => v === 0 ? "$0" : v >= 1000 ? "$" + (v / 1000).toLocaleString("en-US", {maximumFractionDigits: 0}) + "k" : "$" + v;
+const pct = v => (v < 1 && v > 0 ? v.toFixed(1) : Math.round(v)) + "%";
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+function niceStep(max, n = 4) {
+  const raw = max / n, p = 10 ** Math.floor(Math.log10(raw));
+  return [1, 2, 2.5, 5, 10].find(m => m * p >= raw) * p;
+}
+const keys = () => KEYS.filter(k => S[k]);
+const d = k => S[k].byUnit[unit];
+
+function frame(W, Hpx, ymax, tickFmt) {
+  const m = {l: 42, r: 10, t: 8, b: 22};
+  const x = h => m.l + h / H * (W - m.l - m.r);
+  const y = v => m.t + (1 - v / ymax) * (Hpx - m.t - m.b);
+  const step = niceStep(ymax);
+  let g = "";
+  for (let v = 0; v <= ymax + 1e-9; v += step)
+    g += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${m.l - 6}" y="${y(v) + 4}" text-anchor="end">${tickFmt(v)}</text>`;
+  for (const h of W < 420 ? [0, 500, 1000] : [0, 250, 500, 750, 1000])
+    g += `<text x="${x(h)}" y="${Hpx - 6}" text-anchor="${h === 0 ? "start" : h === 1000 ? "end" : "middle"}">${h === 1000 ? "1,000 h" : h}</text>`;
+  return {m, x, y, g};
+}
+const line = (arr, x, y) => arr.map((v, i) => (i ? "L" : "M") + x(i * STEP).toFixed(1) + " " + y(v).toFixed(1)).join("");
+const band = (lo, hi, x, y) => line(hi, x, y) + lo.map((v, i) => i).reverse().map(i => "L" + x(i * STEP).toFixed(1) + " " + y(lo[i]).toFixed(1)).join("") + "Z";
+
+function hover(plot, W, x, render) {
+  const svg = plot.querySelector("svg"), tip = plot.querySelector(".tip"), cross = svg.querySelector(".cross");
+  const n = H / STEP;
+  function move(ev) {
+    const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) * W / r.width;
+    const i = Math.max(0, Math.min(n, Math.round((px - x(0)) / (x(H) - x(0)) * n)));
+    const cx = x(i * STEP);
+    cross.setAttribute("x1", cx); cross.setAttribute("x2", cx); cross.style.display = "";
+    tip.innerHTML = render(i); tip.style.display = "block";
+    const left = cx * r.width / W;
+    tip.style.left = Math.min(Math.max(0, left - tip.offsetWidth / 2), r.width - tip.offsetWidth) + "px";
+    tip.style.top = "-8px"; tip.style.transform = "translateY(-100%)";
+    const dot = svg.querySelector(".hdot");
+    if (dot) { dot.style.display = ""; dot.setAttribute("cx", cx); dot.setAttribute("cy", dot.dataset.ys.split(",")[i]); }
+  }
+  function leave() { tip.style.display = "none"; cross.style.display = "none"; const dot = svg.querySelector(".hdot"); if (dot) dot.style.display = "none"; }
+  svg.addEventListener("pointermove", move);
+  svg.addEventListener("pointerdown", move);
+  svg.addEventListener("pointerleave", leave);
+}
+
+function drawPanels() {
+  const box = document.getElementById("panels");
+  box.innerHTML = keys().map(k => `<div class="card panel"><h3><i class="dot" style="background:${COL[k]}"></i>${NAME[k]}</h3><div class="plot" id="p-${k}"></div></div>`).join("");
+  const ymax = Math.max(...keys().map(k => Math.max(d(k).p95.at(-1), ...d(k).p95, ...d(k).samples.flat())));
+  const top = Math.ceil(ymax / niceStep(ymax)) * niceStep(ymax);
+  for (const k of keys()) {
+    const plot = document.getElementById("p-" + k), W = Math.max(240, plot.clientWidth), Hpx = 220, s = d(k);
+    const {m, x, y, g} = frame(W, Hpx, top, short);
+    const c = COL[k];
+    let svg = `<svg viewBox="0 0 ${W} ${Hpx}" role="img" aria-label="${esc(NAME[k])}: bankroll over 1,000 hours">${g}`;
+    svg += `<path d="${band(s.p5, s.p95, x, y)}" fill="${c}" fill-opacity=".14"/>`;
+    svg += `<path d="${band(s.p25, s.p75, x, y)}" fill="${c}" fill-opacity=".28"/>`;
+    for (const p of s.samples) svg += `<path d="${line(p, x, y)}" fill="none" stroke="${c}" stroke-opacity=".35" stroke-width="1"/>`;
+    svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(DATA.start)}" y2="${y(DATA.start)}" stroke="var(--ink)" stroke-opacity=".6" stroke-dasharray="4 4"/>`;
+    svg += `<path d="${line(s.p50, x, y)}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round"/>`;
+    svg += `<line class="cross" y1="${m.t}" y2="${Hpx - m.b}" stroke="var(--muted)" style="display:none"/>`;
+    svg += `<circle class="hdot" r="4.5" fill="${c}" stroke="var(--card)" stroke-width="2" style="display:none" data-ys="${s.p50.map(v => y(v).toFixed(1))}"/>`;
+    plot.innerHTML = svg + `</svg><div class="tip"></div>`;
+    hover(plot, W, x, i => `<b>Hour ${(i * STEP).toLocaleString("en-US")}</b><br>Median ${money(s.p50[i])}<br>Middle half ${money(s.p25[i])} to ${money(s.p75[i])}<br>Broke ${pct(s.broke[i])}`);
+  }
+}
+
+function drawBroke() {
+  document.getElementById("legend").innerHTML = keys().map(k => `<span><i class="dot" style="background:${COL[k]}"></i>${NAME[k]}</span>`).join("");
+  const plot = document.getElementById("broke"), W = Math.max(280, plot.clientWidth), Hpx = 240;
+  const ymax0 = Math.max(5, ...keys().flatMap(k => d(k).broke));
+  const top = Math.ceil(ymax0 / niceStep(ymax0)) * niceStep(ymax0);
+  const {m, x, y, g} = frame(W, Hpx, top, v => v + "%");
+  let svg = `<svg viewBox="0 0 ${W} ${Hpx}" role="img" aria-label="Share of players broke by hour">${g}`;
+  for (const k of keys()) svg += `<path d="${line(d(k).broke, x, y)}" fill="none" stroke="${COL[k]}" stroke-width="2" stroke-linejoin="round"/>`;
+  svg += `<line class="cross" y1="${m.t}" y2="${Hpx - m.b}" stroke="var(--muted)" style="display:none"/>`;
+  plot.innerHTML = svg + `</svg><div class="tip"></div>`;
+  hover(plot, W, x, i => `<b>Hour ${(i * STEP).toLocaleString("en-US")}</b>` + keys().map(k => `<br><i class="dot" style="background:${COL[k]}"></i>${NAME[k]}: ${pct(d(k).broke[i])}`).join(""));
+}
+
+function drawTiles() {
+  document.getElementById("tiles").innerHTML = keys().map(k => {
+    const f = d(k).final, diff = f.median - DATA.start;
+    return `<div class="card"><span class="name"><i class="dot" style="background:${COL[k]}"></i>${NAME[k]}</span><b>${money(f.median)}</b>median after 1,000 hours <span style="white-space:nowrap">(${diff >= 0 ? "+" : ""}${money(diff)})</span><br><span class="muted">${pct(f.ahead_pct)} finished ahead · ${pct(f.broke_pct)} went broke</span></div>`;
+  }).join("");
+}
+
+const HEAD = `<th class="n">Median</th><th class="n">Worst 5%</th><th class="n">Best 5%</th><th class="n">Average per hour</th><th class="n">Ahead</th><th class="n">Doubled</th><th class="n">Broke</th>`;
+const cells = f => `<td class="n">${money(f.median)}</td><td class="n">${money(f.p5)}</td><td class="n">${money(f.p95)}</td><td class="n">${f.per_hour >= 0 ? "+" : ""}${money(f.per_hour)}</td><td class="n">${pct(f.ahead_pct)}</td><td class="n">${pct(f.doubled_pct)}</td><td class="n">${pct(f.broke_pct)}</td>`;
+function drawTables() {
+  document.getElementById("final").innerHTML = `<tr><th>Strategy, $${unit} unit</th>${HEAD}</tr>` + keys().map(k => `<tr><td>${NAME[k]}</td>${cells(d(k).final)}</tr>`).join("");
+  document.getElementById("all").innerHTML = `<tr><th>Strategy</th><th class="n">Unit</th>${HEAD}</tr>` + keys().flatMap(k => DATA.units.map(u => `<tr><td>${NAME[k]}</td><td class="n">$${u}</td>${cells(S[k].byUnit[u].final)}</tr>`)).join("");
+}
+
+function draw() { drawTiles(); drawPanels(); drawBroke(); drawTables(); }
+document.getElementById("units").innerHTML = DATA.units.map(u => `<button type="button" data-u="${u}" aria-pressed="${String(u) === unit}">$${u}</button>`).join("");
+document.getElementById("units").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  unit = b.dataset.u;
+  document.querySelectorAll("#units button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  draw();
+});
+let rw; addEventListener("resize", () => { clearTimeout(rw); rw = setTimeout(draw, 150); });
+draw();
+</script>
+</body>
+</html>
